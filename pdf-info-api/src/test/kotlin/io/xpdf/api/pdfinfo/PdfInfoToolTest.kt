@@ -251,6 +251,23 @@ class PdfInfoToolTest {
         capturedOutput.all shouldContain "Process finished"
     }
 
+    @Test
+    fun `should process if executable has large output`() {
+        // given
+        val java = File(System.getProperty("java.home")).resolve("bin").resolve("java").path
+        val pdfInfoToolSpy = spyk(PdfInfoTool.builder().timeoutSeconds(30).build()) {
+            every { validate(any()) } just runs
+            every { getCommandParts(any()) } returns
+                    listOf(java, "-cp", System.getProperty("java.class.path"), LargeOutput::class.java.name)
+        }
+
+        // when
+        val result = pdfInfoToolSpy.process(mockk())
+
+        // then
+        result.standardOutput.length shouldBe LargeOutput.LENGTH
+    }
+
     @ParameterizedTest
     @CsvSource(
             "1, Error opening the PDF file",
@@ -557,6 +574,23 @@ class PdfInfoToolTest {
 
         // when then
         pdfInfoTool.toString() shouldMatch Regex("PdfInfoTool\\(executableFile=.+pdfinfo(\\.exe)?, timeoutSeconds=100\\)")
+    }
+
+}
+
+/**
+ * A program that writes more to its standard output and error output than their buffers can hold.
+ */
+object LargeOutput {
+
+    const val LENGTH = 1_000_000
+
+    @JvmStatic
+    fun main(args: Array<String>) {
+        val output = ByteArray(LENGTH) { 'x'.code.toByte() }
+        System.err.write(output)
+        System.out.write(output)
+        System.out.flush()
     }
 
 }

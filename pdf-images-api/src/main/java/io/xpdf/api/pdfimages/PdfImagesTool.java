@@ -24,12 +24,10 @@ import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.charset.Charset;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -38,6 +36,7 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
+import static io.xpdf.api.common.util.XpdfProcessUtils.readOutputAsync;
 import static io.xpdf.api.pdfimages.util.PdfImagesUtils.*;
 import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
@@ -172,10 +171,14 @@ public class PdfImagesTool implements XpdfTool<PdfImagesRequest, PdfImagesRespon
             val processBuilder = new ProcessBuilder(commandParts);
             process = processBuilder.start();
 
+            // read output while process is running, otherwise process will block when it fills the output buffer
+            val standardOutputReader = readOutputAsync(process.getInputStream());
+            val errorOutputReader = readOutputAsync(process.getErrorStream());
+
             // wait for process finish
             if (process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
-                val standardOutput = StringUtils.trimToNull(IOUtils.toString(process.getInputStream(), Charset.defaultCharset()));
-                val errorOutput = StringUtils.trimToNull(IOUtils.toString(process.getErrorStream(), Charset.defaultCharset()));
+                val standardOutput = StringUtils.trimToNull(standardOutputReader.get(timeoutSeconds, TimeUnit.SECONDS));
+                val errorOutput = StringUtils.trimToNull(errorOutputReader.get(timeoutSeconds, TimeUnit.SECONDS));
                 log.debug("Invocation completed; exit code: {}, standard output: {}", process.exitValue(), standardOutput);
 
                 // handle process finished
