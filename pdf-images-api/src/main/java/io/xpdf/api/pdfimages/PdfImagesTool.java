@@ -36,6 +36,7 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
+import static io.xpdf.api.common.util.XpdfUtils.maskPasswords;
 import static io.xpdf.api.common.util.XpdfUtils.readOutputAsync;
 import static io.xpdf.api.pdfimages.util.PdfImagesUtils.*;
 import static java.util.Arrays.asList;
@@ -167,7 +168,7 @@ public class PdfImagesTool implements XpdfTool<PdfImagesRequest, PdfImagesRespon
             val commandParts = getCommandParts(request, imageFilePathPrefix);
 
             // process commands
-            log.debug("Invoking executable; command: {}", commandParts.toString());
+            log.debug("Invoking executable; command: {}", maskPasswords(commandParts));
             val processBuilder = new ProcessBuilder(commandParts);
             process = processBuilder.start();
 

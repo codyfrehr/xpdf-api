@@ -35,6 +35,7 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
+import static io.xpdf.api.common.util.XpdfUtils.maskPasswords;
 import static io.xpdf.api.common.util.XpdfUtils.readOutputAsync;
 import static io.xpdf.api.pdftext.util.PdfTextUtils.*;
 import static java.util.Arrays.asList;
@@ -165,7 +166,7 @@ public class PdfTextTool implements XpdfTool<PdfTextRequest, PdfTextResponse> {
             val commandParts = getCommandParts(request, textFile);
 
             // process commands
-            log.debug("Invoking executable; command: {}", commandParts.toString());
+            log.debug("Invoking executable; command: {}", maskPasswords(commandParts));
             val processBuilder = new ProcessBuilder(commandParts);
             process = processBuilder.start();
 
