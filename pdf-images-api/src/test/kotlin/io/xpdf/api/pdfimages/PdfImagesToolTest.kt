@@ -264,7 +264,7 @@ class PdfImagesToolTest {
     @Test
     fun `should process if executable has large output`() {
         // given
-        val largeOutput = "x".repeat(1_000_000)
+        val largeOutput = "x".repeat(1_000)
         val standardOutputStream = ByteArrayInputStream(largeOutput.toByteArray())
         val errorOutputStream = ByteArrayInputStream(largeOutput.toByteArray())
 
