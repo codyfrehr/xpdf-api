@@ -18,6 +18,7 @@ package io.xpdf.api.common.util
 
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.throwables.shouldThrowWithMessage
+import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
@@ -147,6 +148,19 @@ class XpdfUtilsTest {
         shouldThrow<ExecutionException> {
             XpdfUtils.readOutputAsync(outputStream).get(10, TimeUnit.SECONDS)
         }.cause shouldBe exception
+    }
+
+    @Test
+    fun `should mask passwords`() {
+        // given
+        val commandParts = listOf("pdftotext", "-opw", "owner", "-upw", "user", "-raw", "some.pdf")
+
+        // when
+        val result = XpdfUtils.maskPasswords(commandParts)
+
+        // then
+        result shouldContainExactly listOf("pdftotext", "-opw", "*****", "-upw", "*****", "-raw", "some.pdf")
+        commandParts shouldContainExactly listOf("pdftotext", "-opw", "owner", "-upw", "user", "-raw", "some.pdf")
     }
 
 }

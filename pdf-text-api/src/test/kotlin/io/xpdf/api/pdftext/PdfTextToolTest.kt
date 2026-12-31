@@ -24,6 +24,7 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldMatch
+import io.kotest.matchers.string.shouldNotContain
 import io.mockk.*
 import io.xpdf.api.common.exception.*
 import io.xpdf.api.common.util.XpdfUtils
@@ -403,6 +404,25 @@ class PdfTextToolTest {
         capturedOutput.all shouldContain "Validating request"
         capturedOutput.all shouldContain "Process failed; exception message: some message"
         capturedOutput.all shouldContain "Process finished"
+    }
+
+    @Test
+    fun `should not log passwords when processing`(capturedOutput: CapturedOutput) {
+        // given
+        val pdfTextToolSpy = spyk(pdfTextTool) {
+            every { validate(any()) } just runs
+            every { initializeTextFile(any()) } returns mockk()
+            every { getCommandParts(any(), any()) } returns listOf("notexists", "-opw", "secret1", "-upw", "secret2")
+        }
+
+        // when
+        shouldThrow<XpdfProcessingException> {
+            pdfTextToolSpy.process(mockk())
+        }
+
+        // then
+        capturedOutput.all shouldContain "command: [notexists, -opw, *****, -upw, *****]"
+        capturedOutput.all shouldNotContain "secret"
     }
 
     @Test

@@ -25,6 +25,8 @@ import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Future;
 import java.util.concurrent.FutureTask;
 
@@ -99,6 +101,24 @@ public class XpdfUtils {
         thread.setDaemon(true);
         thread.start();
         return task;
+    }
+
+    /**
+     * Masks the passwords in a list of command parts, so that the command can be logged.
+     *
+     * @param commandParts command parts
+     * @return copy of command parts with masked passwords
+     * @since 1.2.1
+     */
+    public static List<String> maskPasswords(List<String> commandParts) {
+        val maskedParts = new ArrayList<>(commandParts);
+        for (int i = 1; i < maskedParts.size(); i++) {
+            val option = commandParts.get(i - 1);
+            if ("-opw".equals(option) || "-upw".equals(option)) {
+                maskedParts.set(i, "*****");
+            }
+        }
+        return maskedParts;
     }
 
 }
