@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test
 class PdfImagesOptionsTest {
 
     @Test
-    fun `should convert to string without passwords`() {
+    fun `should convert to string with masked passwords`() {
         // given
         val options = PdfImagesOptions.builder()
             .pageStart(1)
@@ -35,7 +35,16 @@ class PdfImagesOptionsTest {
             .build()
 
         // when then
-        options.toString() shouldBe "PdfImagesOptions(pageStart=1, pageStop=5, fileFormat=JPEG, metadataIncluded=true, nativeOptions=null)"
+        options.toString() shouldBe "PdfImagesOptions(pageStart=1, pageStop=5, fileFormat=JPEG, metadataIncluded=true, ownerPassword=*****, userPassword=*****, nativeOptions=null)"
+    }
+
+    @Test
+    fun `should convert to string if passwords not set`() {
+        // given
+        val options = PdfImagesOptions.builder().build()
+
+        // when then
+        options.toString() shouldBe "PdfImagesOptions(pageStart=null, pageStop=null, fileFormat=null, metadataIncluded=null, ownerPassword=null, userPassword=null, nativeOptions=null)"
     }
 
 }

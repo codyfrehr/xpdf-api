@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test
 class PdfInfoOptionsTest {
 
     @Test
-    fun `should convert to string without passwords`() {
+    fun `should convert to string with masked passwords`() {
         // given
         val options = PdfInfoOptions.builder()
             .pageStart(1)
@@ -37,7 +37,16 @@ class PdfInfoOptionsTest {
             .build()
 
         // when then
-        options.toString() shouldBe "PdfInfoOptions(pageStart=1, pageStop=5, encoding=UTF_8, boundingBoxesIncluded=true, metadataIncluded=true, datesUndecoded=true, nativeOptions=null)"
+        options.toString() shouldBe "PdfInfoOptions(pageStart=1, pageStop=5, encoding=UTF_8, boundingBoxesIncluded=true, metadataIncluded=true, datesUndecoded=true, ownerPassword=*****, userPassword=*****, nativeOptions=null)"
+    }
+
+    @Test
+    fun `should convert to string if passwords not set`() {
+        // given
+        val options = PdfInfoOptions.builder().build()
+
+        // when then
+        options.toString() shouldBe "PdfInfoOptions(pageStart=null, pageStop=null, encoding=null, boundingBoxesIncluded=null, metadataIncluded=null, datesUndecoded=null, ownerPassword=null, userPassword=null, nativeOptions=null)"
     }
 
 }

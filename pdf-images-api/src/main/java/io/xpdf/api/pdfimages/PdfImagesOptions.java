@@ -116,6 +116,12 @@ public class PdfImagesOptions {
     @ToString.Exclude
     private final String ownerPassword;
 
+    // printed by toString() in place of the real password
+    @ToString.Include(name = "ownerPassword")
+    private String maskedOwnerPassword() {
+        return ownerPassword == null ? null : "*****";
+    }
+
     /**
      * User password for encrypted PDF file.
      *
@@ -128,6 +134,12 @@ public class PdfImagesOptions {
      */
     @ToString.Exclude
     private final String userPassword;
+
+    // printed by toString() in place of the real password
+    @ToString.Include(name = "userPassword")
+    private String maskedUserPassword() {
+        return userPassword == null ? null : "*****";
+    }
 
     /**
      * Options to pass directly into the shell command invoking the executable.
