@@ -262,19 +262,36 @@ class PdfTextToolTest {
     @Test
     fun `should process if executable has large output`() {
         // given
-        val java = File(System.getProperty("java.home")).resolve("bin").resolve("java").path
-        val pdfTextToolSpy = spyk(PdfTextTool.builder().timeoutSeconds(30).build()) {
+        val largeOutput = "x".repeat(1_000_000)
+        val standardOutputStream = ByteArrayInputStream(largeOutput.toByteArray())
+        val errorOutputStream = ByteArrayInputStream(largeOutput.toByteArray())
+
+        mockkConstructor(ProcessBuilder::class)
+        every { anyConstructed<ProcessBuilder>().start() } returns mockk {
+            every { inputStream } returns standardOutputStream
+            every { errorStream } returns errorOutputStream
+            // process can only finish once its output has been read
+            every { waitFor(any(), any()) } answers {
+                (1..1000).any {
+                    Thread.sleep(10)
+                    standardOutputStream.available() == 0 && errorOutputStream.available() == 0
+                }
+            }
+            every { exitValue() } returns 0
+            every { destroy() } just runs
+        }
+
+        val pdfTextToolSpy = spyk(pdfTextTool) {
             every { validate(any()) } just runs
             every { initializeTextFile(any()) } returns mockk()
-            every { getCommandParts(any(), any()) } returns
-                    listOf(java, "-cp", System.getProperty("java.class.path"), LargeOutput::class.java.name)
+            every { getCommandParts(any(), any()) } returns listOf("part1", "part2", "part3")
         }
 
         // when
         val result = pdfTextToolSpy.process(mockk())
 
         // then
-        result.standardOutput.length shouldBe LargeOutput.LENGTH
+        result.standardOutput shouldBe largeOutput
     }
 
     @ParameterizedTest
@@ -657,23 +674,6 @@ class PdfTextToolTest {
 
         // when then
         pdfTextTool.toString() shouldMatch Regex("PdfTextTool\\(executableFile=.+pdftotext(\\.exe)?, timeoutSeconds=100\\)")
-    }
-
-}
-
-/**
- * A program that writes more to its standard output and error output than their buffers can hold.
- */
-object LargeOutput {
-
-    const val LENGTH = 1_000_000
-
-    @JvmStatic
-    fun main(args: Array<String>) {
-        val output = ByteArray(LENGTH) { 'x'.code.toByte() }
-        System.err.write(output)
-        System.out.write(output)
-        System.out.flush()
     }
 
 }
