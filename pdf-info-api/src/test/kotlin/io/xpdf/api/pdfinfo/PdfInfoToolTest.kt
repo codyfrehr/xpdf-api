@@ -251,6 +251,40 @@ class PdfInfoToolTest {
         capturedOutput.all shouldContain "Process finished"
     }
 
+    @Test
+    fun `should process if executable has large output`() {
+        // given
+        val largeOutput = "x".repeat(1_000)
+        val standardOutputStream = ByteArrayInputStream(largeOutput.toByteArray())
+        val errorOutputStream = ByteArrayInputStream(largeOutput.toByteArray())
+
+        mockkConstructor(ProcessBuilder::class)
+        every { anyConstructed<ProcessBuilder>().start() } returns mockk {
+            every { inputStream } returns standardOutputStream
+            every { errorStream } returns errorOutputStream
+            // process can only finish once its output has been read
+            every { waitFor(any(), any()) } answers {
+                (1..1000).any {
+                    Thread.sleep(10)
+                    standardOutputStream.available() == 0 && errorOutputStream.available() == 0
+                }
+            }
+            every { exitValue() } returns 0
+            every { destroy() } just runs
+        }
+
+        val pdfInfoToolSpy = spyk(pdfInfoTool) {
+            every { validate(any()) } just runs
+            every { getCommandParts(any()) } returns listOf("part1", "part2", "part3")
+        }
+
+        // when
+        val result = pdfInfoToolSpy.process(mockk())
+
+        // then
+        result.standardOutput shouldBe largeOutput
+    }
+
     @ParameterizedTest
     @CsvSource(
             "1, Error opening the PDF file",

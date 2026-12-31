@@ -16,6 +16,7 @@
  */
 package io.xpdf.api.common.util
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.throwables.shouldThrowWithMessage
 import io.kotest.matchers.shouldBe
 import io.mockk.mockkStatic
@@ -26,7 +27,12 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import java.io.ByteArrayInputStream
+import java.io.IOException
+import java.io.InputStream
 import java.nio.file.Paths
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.TimeUnit
 
 class XpdfUtilsTest {
 
@@ -118,6 +124,29 @@ class XpdfUtilsTest {
         shouldThrowWithMessage<XpdfRuntimeException>("XpdfTools can only be run on Windows, Linux, or Mac operating systems") {
             XpdfUtils.getTargetSystem()
         }
+    }
+
+    @Test
+    fun `should read output`() {
+        // when
+        val result = XpdfUtils.readOutputAsync(ByteArrayInputStream("some output".toByteArray()))
+
+        // then
+        result.get(10, TimeUnit.SECONDS) shouldBe "some output"
+    }
+
+    @Test
+    fun `should throw exception when unable to read output`() {
+        // given
+        val exception = IOException("some message")
+        val outputStream = object : InputStream() {
+            override fun read(): Int = throw exception
+        }
+
+        // when then
+        shouldThrow<ExecutionException> {
+            XpdfUtils.readOutputAsync(outputStream).get(10, TimeUnit.SECONDS)
+        }.cause shouldBe exception
     }
 
 }
