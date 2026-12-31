@@ -113,6 +113,7 @@ public class PdfImagesOptions {
      *
      * @since 1.2.0
      */
+    @ToString.Exclude
     private final String ownerPassword;
 
     /**
@@ -125,6 +126,7 @@ public class PdfImagesOptions {
      *
      * @since 1.2.0
      */
+    @ToString.Exclude
     private final String userPassword;
 
     /**

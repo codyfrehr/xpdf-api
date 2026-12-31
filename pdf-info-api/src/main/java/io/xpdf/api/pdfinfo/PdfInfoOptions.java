@@ -138,6 +138,7 @@ public class PdfInfoOptions {
      *
      * @since 1.1.0
      */
+    @ToString.Exclude
     private final String ownerPassword;
 
     /**
@@ -150,6 +151,7 @@ public class PdfInfoOptions {
      *
      * @since 1.1.0
      */
+    @ToString.Exclude
     private final String userPassword;
 
     /**

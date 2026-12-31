@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test
 class PdfTextOptionsTest {
 
     @Test
-    fun `should convert to string`() {
+    fun `should convert to string without passwords`() {
         // given
         val options = PdfTextOptions.builder()
             .pageStart(1)
@@ -39,7 +39,7 @@ class PdfTextOptionsTest {
             .build()
 
         // when then
-        options.toString() shouldBe "PdfTextOptions(pageStart=1, pageStop=5, format=LAYOUT, encoding=UTF_8, endOfLine=UNIX, pageBreakExcluded=true, ownerPassword=ownerPassword, userPassword=userPassword, nativeOptions=null)"
+        options.toString() shouldBe "PdfTextOptions(pageStart=1, pageStop=5, format=LAYOUT, encoding=UTF_8, endOfLine=UNIX, pageBreakExcluded=true, nativeOptions=null)"
     }
 
 }
