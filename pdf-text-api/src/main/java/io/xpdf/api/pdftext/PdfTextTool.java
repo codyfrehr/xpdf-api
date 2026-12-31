@@ -35,7 +35,7 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
-import static io.xpdf.api.common.util.XpdfProcessUtils.readOutputAsync;
+import static io.xpdf.api.common.util.XpdfUtils.readOutputAsync;
 import static io.xpdf.api.pdftext.util.PdfTextUtils.*;
 import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
