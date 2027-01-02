@@ -24,7 +24,7 @@
     <parent>
         <groupId>io.xpdf</groupId>
         <artifactId>xpdf-api-parent</artifactId>
-        <version>1.2.1</version>
+        <version>1.3.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>pdf-info-api</artifactId>
