@@ -1,0 +1,183 @@
+= Contributing to Xpdf API
+
+Thank you for your interest in improving Xpdf API!
+
+* Questions and ideas: see link:README.adoc#getting-help[Getting Help].
+* Bugs: open an issue on our https://github.com/codyfrehr/xpdf-api/issues[GitHub Issues] page.
+* Security vulnerabilities: **do not** open an issue. Follow our link:SECURITY.md[Security Policy] instead.
+
+== What This Project Is
+
+Xpdf API should:
+
+* facilitate programmatic access to Xpdf
+* act as an interface to Xpdf
+* represent Xpdf as purely as possible
+
+It should *not*:
+
+* replace Xpdf
+* obscure Xpdf commands
+* try to explain why Xpdf works the way it does
+
+Please keep this in mind when proposing a new feature.
+
+== Building and Testing
+
+All you need is JDK 8 and the provided Maven wrapper.
+
+[cols="1,2"]
+|===
+|Command |What it does
+
+|`./mvnw clean test`
+|Compiles everything and runs the unit tests.
+
+|`./mvnw clean verify`
+|Also runs the integration tests, which invoke the real Xpdf executables.
+
+|`./mvnw license:check`
+|Checks license headers and the licenses of dependencies.
+
+|`./mvnw license:format`
+|Adds missing license headers.
+|===
+
+The bundled Xpdf executables are built for Intel/AMD processors. The integration tests will fail on a machine that cannot run them, such as one with ARM Linux. The unit tests run anywhere.
+
+== Opening a Pull Request
+
+. Create a branch from `main`, and keep each pull request to a single fix or feature.
+. Add or update tests for your change.
+. Choose a title that describes the change, such as "fixes tools hanging when executable has large output". Pull requests are squashed into one commit when merged.
+. If your change resolves an issue, add `fixes #107` to the description, using the number of the issue. GitHub will then close the issue when the pull request is merged.
+
+The following checks run on every pull request:
+
+[cols="1,3"]
+|===
+|Check |What it verifies
+
+|CI
+|Unit and integration tests pass on Linux, Windows, and Mac OS, and the packages can be built and signed.
+
+|License
+|Source files have the correct license header, and dependencies have an approved license.
+
+|CodeQL
+|The code has no known security weaknesses.
+
+|Codecov
+|Reports test coverage.
+
+|Snyk
+|Dependencies have no high severity CVEs. This check currently fails because of known findings in Spring Boot 2.7. Please make sure that your change does not add new ones.
+|===
+
+Some checks need secrets that GitHub does not share with forks. If you open a pull request from a fork, expect the _Install_ job and the _Snyk_ check to fail. A maintainer will take care of these.
+
+== Guidelines for Specific Changes
+
+=== Code
+
+* The code must compile and run with Java 8.
+* New classes need a license header (run `./mvnw license:format` to add it) and Javadoc, including `@since`.
+* Only use the SLF4J interface for logging. The build rejects logging implementations and `java.util.logging`.
+* Do not log passwords, and do not expose them in `toString()`.
+
+=== Command Options
+
+* Options must be nullable, without a default value (see <<Options Are Nullable>>).
+* Document the native Xpdf option that each one represents.
+
+=== Dependencies
+
+* Declare versions in the `dependencyManagement` section of the parent `pom.xml`, not in the modules.
+* Put each dependency in the correct section: normal dependencies, `test`, or `CVE overrides`.
+* Use the `CVE overrides` section to raise the version of a transitive dependency that has a vulnerability. Add a comment naming the dependency that brings it in.
+* A dependency must support Java 8, and must not have any high severity CVEs.
+* A dependency must be compatible with GPLv3. If its license is compatible but not yet approved by the license check, add the name of the license, as written in the POM of the dependency, to the `dependencyPolicies` of the `license-maven-plugin`.
+
+=== Modules
+
+* Use an existing module as a template for the structure and metadata of the new `pom.xml`, including its license header.
+* Add the module to the parent `pom.xml`.
+* Include the full license in `src/main/resources/META-INF/LICENSE`.
+
+=== Bundled Xpdf Executables
+
+The executables are in `src/main/resources/xpdf` of each core module, in the same structure as the official Xpdf archives.
+
+. Download the archives for every operating system from the http://www.xpdfreader.com/download.html[Xpdf website].
+. Verify each archive against its signature, using the PGP key published on the Xpdf website.
+. Replace the executables of every module. Only include the executable that the module uses.
+. Replace the supporting files too (`README`, `COPYING`, `COPYING3`, `CHANGES`, `ANNOUNCE`, `INSTALL`, and `doc`). Xpdf requires its documentation and licenses to be redistributed with the executables. Leave out the documentation of unrelated tools.
+. Check whether the system requirements or command options have changed, and update our code and documentation accordingly.
+
+Use the same Xpdf version for every module and operating system.
+
+== Design Decisions
+
+=== Options Are Nullable
+
+Our option classes represent the command options that are relayed to Xpdf. An option that is not set is not passed to Xpdf at all.
+
+* A default value would make it look like the user had chosen something, when they had not.
+* Choosing nothing is a choice in itself. For example, when no `format` is given, _pdftotext_ produces a different layout than with any of the available formats.
+
+=== SLF4J for Logging
+
+A library should not decide how an application does its logging. SLF4J https://www.slf4j.org/faq.html#configure_logging[leaves that choice to the user].
+
+=== Java 8 and Spring Boot 2
+
+We want this library to be available to as many projects as possible, including legacy applications. Spring Boot 3 requires Java 17, so our starters are built with Spring Boot 2.
+
+The starters register their autoconfiguration in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`. Spring Boot 3 no longer reads autoconfiguration from `spring.factories`.
+
+=== GPLv3 License
+
+Xpdf is licensed under the GPL. Opinions differ on whether a program that uses an unmodified GPL library is a derivative work of it. This project exists only to give access to Xpdf, and it redistributes the Xpdf executables, so we consider it a derivative work and license it under GPLv3.
+
+We also depend on libraries with an Apache 2.0 license, which is compatible with GPLv3.
+
+Further reading:
+
+* https://www.gnu.org/licenses/quick-guide-gplv3.en.html[A Quick Guide to GPLv3]
+* https://www.linuxjournal.com/article/6366[Derivative works (Linux Journal)]
+* https://opensource.stackexchange.com/a/2163[Linking to an unmodified GPL library]
+* https://opensource.stackexchange.com/a/8249[Apache 2.0 and GPLv3]
+
+== Releasing (Maintainers)
+
+=== Versioning
+
+We use semantic versioning. All modules share the same version.
+
+* *Major*: a fundamental change, such as no longer bundling the Xpdf executables
+* *Minor*: a new feature, such as support for another Xpdf tool
+* *Patch*: a bug fix or dependency update
+
+=== Before the Release
+
+. Verify that all classes and every `pom.xml` have the correct license header, and that all dependencies are compatible with GPLv3. The _License_ check does this automatically on every pull request.
+. Verify that any new modules have the correct `pom.xml` structure and metadata.
+. Open a pull request named `v1.2.3` that removes `-SNAPSHOT` from the version in every `pom.xml`.
+. Run `./mvnw clean install`, and try the new packages in a separate project.
+. Merge the pull request once its checks have passed. The _Install_ job verifies that the packages can be signed, so there is no need to sign them locally.
+
+=== Release
+
+. Create a release on GitHub with the new tag `v1.2.3` and the same title. Click "Generate release notes", and check "Set as the latest release". Publishing it starts the _Release_ workflow, which uploads the packages to Maven Central.
+. Sign in to https://central.sonatype.com/[Maven Central] and verify that every package has:
+** the correct version
+** a jar, sources jar, and Javadoc jar
+** signatures (`.asc`)
+** checksums (`.md5`, `.sha256`, etc.)
+** no CVEs tagged on it
+. Click "Publish". This step is deliberately manual: nothing is public until you do it. A published version can never be changed or removed.
+
+=== After the Release
+
+. Update the version and documentation in the link:README.adoc[README].
+. Open a pull request named `v1.2.4-SNAPSHOT` that sets the next version in every `pom.xml`.
