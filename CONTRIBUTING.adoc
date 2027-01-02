@@ -81,7 +81,7 @@ Some checks need secrets that GitHub does not share with forks. If you open a pu
 === Code
 
 * The code must compile and run with Java 8.
-* New classes need a license header and Javadoc, including `@since`.
+* New classes need a license header (run `./mvnw license:format` to add it) and Javadoc, including `@since`.
 * Only use the SLF4J interface for logging. The build rejects logging implementations and `java.util.logging`.
 * Do not log passwords, and do not expose them in `toString()`.
 
@@ -160,7 +160,22 @@ We use semantic versioning. All modules share the same version.
 
 === Before the Release
 
-. Check the `pom.xml` structure and metadata of any new modules.
+. Verify that all classes and every `pom.xml` have the correct license header, and that all dependencies are compatible with GPLv3. The _License_ check does this automatically on every pull request. To run it manually:
++
+[source,bash]
+----
+./mvnw license:check
+----
++
+If a header is missing or incorrect, this command fixes it:
++
+[source,bash]
+----
+./mvnw license:format
+----
++
+If a dependency is rejected, see <<Dependencies>>.
+. Verify that any new modules have the correct `pom.xml` structure and metadata.
 . Open a pull request named `v1.2.3` that removes `-SNAPSHOT` from the version in every `pom.xml`.
 . Run `./mvnw clean install`, and try the new packages in a separate project.
 . Merge the pull request once its checks have passed. The _Install_ job verifies that the packages can be signed, so there is no need to sign them locally.
@@ -172,7 +187,7 @@ We use semantic versioning. All modules share the same version.
 ** the correct version
 ** a jar, sources jar, and Javadoc jar
 ** signatures (`.asc`) and checksums
-. Click "Publish". A published version can never be changed or removed.
+. Click "Publish". This step is deliberately manual: nothing is public until you do it. A published version can never be changed or removed.
 
 === After the Release
 
