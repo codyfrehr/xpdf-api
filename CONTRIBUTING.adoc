@@ -186,7 +186,9 @@ If a dependency is rejected, see <<Dependencies>>.
 . Sign in to https://central.sonatype.com/[Maven Central] and verify that every package has:
 ** the correct version
 ** a jar, sources jar, and Javadoc jar
-** signatures (`.asc`) and checksums
+** signatures (`.asc`)
+** checksums (`.md5`, `.sha256`, etc.)
+** no CVEs tagged on it
 . Click "Publish". This step is deliberately manual: nothing is public until you do it. A published version can never be changed or removed.
 
 === After the Release
