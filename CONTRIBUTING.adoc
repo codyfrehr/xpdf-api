@@ -160,21 +160,7 @@ We use semantic versioning. All modules share the same version.
 
 === Before the Release
 
-. Verify that all classes and every `pom.xml` have the correct license header, and that all dependencies are compatible with GPLv3. The _License_ check does this automatically on every pull request. To run it manually:
-+
-[source,bash]
-----
-./mvnw license:check
-----
-+
-If a header is missing or incorrect, this command fixes it:
-+
-[source,bash]
-----
-./mvnw license:format
-----
-+
-If a dependency is rejected, see <<Dependencies>>.
+. Verify that all classes and every `pom.xml` have the correct license header, and that all dependencies are compatible with GPLv3. The _License_ check does this automatically on every pull request.
 . Verify that any new modules have the correct `pom.xml` structure and metadata.
 . Open a pull request named `v1.2.3` that removes `-SNAPSHOT` from the version in every `pom.xml`.
 . Run `./mvnw clean install`, and try the new packages in a separate project.
